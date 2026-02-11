@@ -1,0 +1,146 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+int main() {
+    string ID;
+    bool isnumber, isvalid;
+
+    string governorates[36] = {
+        "", "Cairo", "Alexandria", "Port Said", "Suez",
+        "", "", "", "", "", "",
+        "Damietta", "Dakahlia", "Sharkia", "Qalyubia", "Kafr El Sheikh",
+        "Gharbia", "Monufia", "Beheira", "Ismailia", "",
+        "Giza", "Beni Suef", "Fayoum", "Minya", "Assiut",
+        "Sohag", "Qena", "Aswan", "Luxor", "",
+        "Red Sea", "New Valley", "Matrouh", "North Sinai", "South Sinai"
+    };
+
+    do {
+        isnumber = true;
+        isvalid = true;
+
+        cout << "Please enter your ID to check if it's valid or not: ";
+        cin >> ID;
+
+        for (char c : ID) {
+            if (!isdigit(c)) {
+                isnumber = false;
+                break;
+            }
+        }
+        if (!isnumber) {
+            cout << "Your ID must contain only numbers\n";
+            continue;
+        }
+
+        if (ID.length() != 14 || (ID[0] != '2' && ID[0] != '3')) {
+            cout << "Your ID is not valid\n";
+            isvalid = false;
+            continue;
+        }
+
+        int year = stoi(ID.substr(1, 2));
+        year += (ID[0] == '2') ? 1900 : 2000;
+
+        int month = stoi(ID.substr(3, 2));
+        int day = stoi(ID.substr(5, 2));
+
+        if (month < 1 || month > 12 || day < 1 || day > 31) {
+            cout << "Your ID is not valid\n";
+            isvalid = false;
+            continue;
+        }
+
+        int invalidDays[4] = {4, 6, 9, 11};
+        for (int i = 0; i < 4; i++) {
+            if (month == invalidDays[i] && day > 30) {
+                cout << "Your ID is not valid\n";
+                isvalid = false;
+                break;
+            }
+        }
+
+        if (month == 2) {
+            bool isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+            if ((!isLeap && day > 28) || (isLeap && day > 29)) {
+                cout << "Your ID is not valid\n";
+                isvalid = false;
+            }
+        }
+
+        int governorate = stoi(ID.substr(7, 2));
+        if (governorate <= 0 || governorate >= 36 || governorates[governorate] == "") {
+            cout << "Your ID has invalid governorate\n";
+            isvalid = false;
+        }
+
+    } while (!isnumber || !isvalid);
+
+
+    int today, thismonth, thisyear;
+
+    do {
+        cout << "Please enter today's day / month / year: ";
+        cin >> today >> thismonth >> thisyear;
+
+        bool invalidInput = false;
+
+        if (thismonth < 1 || thismonth > 12) {
+            cout << "Month must be between 1 and 12. Try again.\n";
+            invalidInput = true;
+        }
+        if (today < 1 || today > 31) {
+            cout << "Day must be between 1 and 31. Try again.\n";
+            invalidInput = true;
+        }
+
+        int invalidDays[4] = {4, 6, 9, 11};
+        for (int i = 0; i < 4; i++) {
+            if (thismonth == invalidDays[i] && today > 30) {
+                cout << "This month has only 30 days. Try again.\n";
+                invalidInput = true;
+                break;
+            }
+        }
+
+        if (thismonth == 2) {
+            int birthYear = (ID[0] == '2') ? 1900 + stoi(ID.substr(1, 2)) : 2000 + stoi(ID.substr(1, 2));
+            bool isLeap = (thisyear % 4 == 0 && thisyear % 100 != 0) || (thisyear % 400 == 0);
+            if ((!isLeap && today > 28) || (isLeap && today > 29)) {
+                cout << "February has only " << (isLeap ? 29 : 28) << " days. Try again.\n";
+                invalidInput = true;
+            }
+        }
+
+        int birthYear = (ID[0] == '2') ? 1900 + stoi(ID.substr(1, 2)) : 2000 + stoi(ID.substr(1, 2));
+        if (thisyear < birthYear) {
+            cout << "Year cannot be less than birth year (" << birthYear << "). Try again.\n";
+            invalidInput = true;
+        }
+
+        if (!invalidInput) break;
+
+    } while (true);
+
+    int birthYear = (ID[0] == '2') ? 1900 + stoi(ID.substr(1, 2)) : 2000 + stoi(ID.substr(1, 2));
+    int birthMonth = stoi(ID.substr(3, 2));
+    int birthDay = stoi(ID.substr(5, 2));
+
+    int age = thisyear - birthYear;
+    if (thismonth < birthMonth || (thismonth == birthMonth && today < birthDay))
+        age--;
+
+    cout << "\nBirth date: " << birthYear << "/" << birthMonth << "/" << birthDay << endl;
+    cout << "Age: " << age << endl;
+
+    int gender = (ID[13] - '0') % 2;
+    cout << "Gender: " << ((gender == 1) ? "Male" : "Female") << endl;
+
+    int governorate = stoi(ID.substr(7, 2));
+    cout << "Governorate: " << governorates[governorate] << endl;
+    cout << "Status: Valid" << endl;
+
+    return 0;
+}
